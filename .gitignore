@@ -7,3 +7,4 @@ build/
 .env
 .env.*
 outputs/demo_run/gemini-3.5-flash.partial19.jsonl
+docs/ppt_preview/
