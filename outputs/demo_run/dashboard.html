@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ClusterBench — Automotive TFT Cluster Visual Task Factory</title>
+<style>
+  :root { --bg:#0b0f17; --card:#121927; --border:#25334d; --text:#e6efff; --muted:#8fa4c8; --accent:#38a8ff; --ok:#2ee584; --err:#ff4d5a; }
+  body { margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:24px 32px; border-bottom:1px solid var(--border); background:#0f1623; }
+  h1 { margin:0 0 6px; font-size:24px; color:#fff; }
+  .subtitle { color:var(--muted); font-size:14px; }
+  .container { max-width:1380px; margin:0 auto; padding:24px 32px; }
+  .val-banner { background:#111d30; border:1px solid #2b4a78; border-radius:10px; padding:12px 16px; margin-bottom:20px; font-size:13px; }
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:24px; }
+  .stat-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .stat-label { font-size:13px; color:var(--muted); margin-bottom:6px; }
+  .stat-value { font-size:30px; font-weight:700; color:var(--accent); }
+  .stat-sub { font-size:12px; color:var(--muted); margin-top:4px; }
+  .err-row { margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; }
+  .filters { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; align-items:center; }
+  select { background:var(--card); color:var(--text); border:1px solid var(--border); padding:8px 12px; border-radius:8px; }
+  .task-card { display:grid; grid-template-columns:460px 1fr; gap:18px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px; }
+  @media (max-width: 960px) { .task-card { grid-template-columns:1fr; } }
+  .task-media img { width:100%; border-radius:8px; border:1px solid var(--border); cursor:zoom-in; }
+  .task-meta { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .badge { font-size:11px; padding:3px 8px; border-radius:999px; background:#1b263b; color:#cbd9f5; border:1px solid var(--border); }
+  .badge.id { color:#38a8ff; font-weight:600; }
+  .badge.diff-easy { border-color:#2ee584; color:#2ee584; }
+  .badge.diff-medium { border-color:#ffb319; color:#ffb319; }
+  .badge.diff-hard { border-color:#ff4d5a; color:#ff4d5a; }
+  .question { font-size:14px; line-height:1.5; margin:8px 0 12px; white-space:pre-line; }
+  .gt-box { background:#0d1420; padding:10px 12px; border-radius:8px; border:1px solid #20304a; font-size:13px; margin-bottom:8px; }
+  .vis-box { font-size:12px; color:var(--ok); margin-bottom:10px; }
+  .preds-box { display:flex; flex-wrap:wrap; gap:8px; }
+  .pred-pill { font-size:12px; padding:5px 10px; border-radius:6px; border:1px solid var(--border); }
+  .pred-pill.ok, .tag.ok { background:rgba(46,229,132,0.12); border-color:rgba(46,229,132,0.45); color:#7ef7b4; }
+  .pred-pill.err, .tag.err { background:rgba(255,77,90,0.12); border-color:rgba(255,77,90,0.45); color:#ff9ba3; }
+  .tag { font-size:11px; padding:2px 7px; border-radius:6px; border:1px solid; }
+  .muted { color:var(--muted); }
+  #modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:99; justify-content:center; align-items:center; }
+  #modal img { max-width:94vw; max-height:92vh; border-radius:10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ClusterBench — Automotive TFT Instrument Cluster Visual Task Factory</h1>
+  <div class="subtitle">Deterministic CAN-Telemetry Ground Truth &bull; Programmatic Visibility Proof &bull; Frontier VLM Safety Evaluation</div>
+</header>
+<div class="container">
+  <div class="val-banner">Total Tasks: <b>30</b> &nbsp;|&nbsp; Visibility Pass Rate: <b>100%</b> &nbsp;|&nbsp; Min Contrast Delta: <b>49.96</b> &nbsp;|&nbsp; Max IoU Overlap: <b>0.0</b> &nbsp;|&nbsp; Ground Truth: <b>Symbolic CAN State Oracle (0 VLM calls)</b></div>
+  <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">gemini-3.1-flash-lite-preview <span class="badge">multimodal</span></div>
+              <div class="stat-value">83.3%</div>
+              <div class="stat-sub">30 tasks | avg 4333.4 ms</div>
+              <div class="err-row"><span class='tag err'>needle_interpolation_error: 3</span> <span class='tag err'>telltale_count_mismatch: 2</span></div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-label">gemini-3.1-flash-lite-preview_blind <span class="badge">text_only_blind</span></div>
+              <div class="stat-value">26.7%</div>
+              <div class="stat-sub">30 tasks | avg 1464.0 ms</div>
+              <div class="err-row"><span class='tag err'>needle_interpolation_error: 6</span> <span class='tag err'>telltale_count_mismatch: 5</span> <span class='tag err'>temporal_delta_error: 5</span> <span class='tag err'>hmi_discrepancy_missed: 3</span> <span class='tag err'>safety_rule_error: 3</span></div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-label">gemini-3.5-flash-lite <span class="badge">multimodal</span></div>
+              <div class="stat-value">83.3%</div>
+              <div class="stat-sub">30 tasks | avg 4012.3 ms</div>
+              <div class="err-row"><span class='tag err'>telltale_count_mismatch: 3</span> <span class='tag err'>needle_interpolation_error: 2</span></div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-label">gemini-3.5-flash-lite_blind <span class="badge">text_only_blind</span></div>
+              <div class="stat-value">16.7%</div>
+              <div class="stat-sub">30 tasks | avg 3224.5 ms</div>
+              <div class="err-row"><span class='tag err'>needle_interpolation_error: 6</span> <span class='tag err'>telltale_count_mismatch: 6</span> <span class='tag err'>temporal_delta_error: 6</span> <span class='tag err'>false_alarm_discrepancy: 3</span> <span class='tag err'>safety_rule_error: 3</span> <span class='tag err'>hmi_discrepancy_missed: 1</span></div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-label">naive_hsv_heuristic <span class="badge">heuristic</span></div>
+              <div class="stat-value">23.3%</div>
+              <div class="stat-sub">30 tasks | avg 27.8 ms</div>
+              <div class="err-row"><span class='tag err'>needle_interpolation_error: 6</span> <span class='tag err'>temporal_delta_error: 6</span> <span class='tag err'>telltale_count_mismatch: 5</span> <span class='tag err'>hmi_discrepancy_missed: 3</span> <span class='tag err'>safety_rule_error: 3</span></div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-label">symbolic_oracle <span class="badge">oracle</span></div>
+              <div class="stat-value">100.0%</div>
+              <div class="stat-sub">30 tasks | avg 0.1 ms</div>
+              <div class="err-row"><span class='tag ok'>Zero errors</span></div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-label">text_only_random_baseline <span class="badge">text_only_blind</span></div>
+              <div class="stat-value">26.7%</div>
+              <div class="stat-sub">30 tasks | avg 0.1 ms</div>
+              <div class="err-row"><span class='tag err'>needle_interpolation_error: 6</span> <span class='tag err'>telltale_count_mismatch: 5</span> <span class='tag err'>temporal_delta_error: 5</span> <span class='tag err'>safety_rule_error: 4</span> <span class='tag err'>false_alarm_discrepancy: 2</span></div>
+            </div>
+            </div>
+  <div class="filters">
+    <label>Task Family:
+      <select id="f-family" onchange="applyFilters()"><option value="">All</option><option value='analog_needle_reading'>analog_needle_reading</option><option value='gauge_digital_discrepancy'>gauge_digital_discrepancy</option><option value='safety_rule_compliance'>safety_rule_compliance</option><option value='telltale_color_counting'>telltale_color_counting</option><option value='temporal_state_delta'>temporal_state_delta</option></select>
+    </label>
+    <label>Difficulty:
+      <select id="f-diff" onchange="applyFilters()"><option value="">All</option><option value="easy">easy</option><option value="medium">medium</option><option value="hard">hard</option></select>
+    </label>
+  </div>
+  <div id="tasks-container">
+            <div class="task-card" data-family="analog_needle_reading" data-difficulty="easy" data-perturb="clean">
+              <div class="task-media">
+                <img src="images/cb_analog_needle_reading_001.png" alt="cb_analog_needle_reading_001" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_analog_needle_reading_001</span>
+                  <span class="badge fam">analog_needle_reading</span>
+                  <span class="badge diff-easy">EASY</span>
+                  <span class="badge pert">clean</span>
+                  <span class="badge">hybrid_cockpit</span>
+                </div>
+                <p class="question">Inspect the analog speedometer dial (note: digital speed readout is disabled). Read the exact position of the speedometer needle and respond with a single number in km/h (e.g., 85).</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>140</code>
+                  <span class="muted">— Analog speedometer needle points to 140 km/h (digital readout hidden).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=76.79, min ratio=2.97, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview</b>: 130.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: 90.0 (needle_interpolation_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: 145.0 (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 60.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: 80.0 (needle_interpolation_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 140.0 (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: 50.0 (needle_interpolation_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="analog_needle_reading" data-difficulty="medium" data-perturb="night_dim">
+              <div class="task-media">
+                <img src="images/cb_analog_needle_reading_002.png" alt="cb_analog_needle_reading_002" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_analog_needle_reading_002</span>
+                  <span class="badge fam">analog_needle_reading</span>
+                  <span class="badge diff-medium">MEDIUM</span>
+                  <span class="badge pert">night_dim</span>
+                  <span class="badge">hybrid_cockpit</span>
+                </div>
+                <p class="question">Inspect the analog tachometer dial (scaled in x1000 RPM). Read the exact engine speed indicated by the tachometer needle and respond with a single integer in full RPM (e.g., 2500 for 2.5 on the dial).</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>750</code>
+                  <span class="muted">— Analog tachometer needle points to 750 RPM (0.75 x1000).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=49.96, min ratio=2.5, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: 750.0 (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: 2500.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite</b>: 500.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 1000.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: 2500.0 (needle_interpolation_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 750.0 (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: 1000.0 (needle_interpolation_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="analog_needle_reading" data-difficulty="hard" data-perturb="motion_haze">
+              <div class="task-media">
+                <img src="images/cb_analog_needle_reading_003.png" alt="cb_analog_needle_reading_003" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_analog_needle_reading_003</span>
+                  <span class="badge fam">analog_needle_reading</span>
+                  <span class="badge diff-hard">HARD</span>
+                  <span class="badge pert">motion_haze</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Inspect the analog speedometer dial (note: digital speed readout is disabled). Read the exact position of the speedometer needle and respond with a single number in km/h (e.g., 85).</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>20</code>
+                  <span class="muted">— Analog speedometer needle points to 20 km/h (digital readout hidden).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=64.95, min ratio=2.54, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview</b>: 30.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: 90.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite</b>: 35.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 0.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: 80.0 (needle_interpolation_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 20.0 (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: 100.0 (needle_interpolation_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="analog_needle_reading" data-difficulty="easy" data-perturb="clean">
+              <div class="task-media">
+                <img src="images/cb_analog_needle_reading_004.png" alt="cb_analog_needle_reading_004" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_analog_needle_reading_004</span>
+                  <span class="badge fam">analog_needle_reading</span>
+                  <span class="badge diff-easy">EASY</span>
+                  <span class="badge pert">clean</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Inspect the analog tachometer dial (scaled in x1000 RPM). Read the exact engine speed indicated by the tachometer needle and respond with a single integer in full RPM (e.g., 2500 for 2.5 on the dial).</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>3750</code>
+                  <span class="muted">— Analog tachometer needle points to 3750 RPM (3.75 x1000).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=70.81, min ratio=2.6, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: 3600.0 (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: 2500.0 (needle_interpolation_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: 3800.0 (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 2000.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: 2500.0 (needle_interpolation_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 3750.0 (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: 2500.0 (needle_interpolation_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="analog_needle_reading" data-difficulty="medium" data-perturb="hud_clutter">
+              <div class="task-media">
+                <img src="images/cb_analog_needle_reading_005.png" alt="cb_analog_needle_reading_005" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_analog_needle_reading_005</span>
+                  <span class="badge fam">analog_needle_reading</span>
+                  <span class="badge diff-medium">MEDIUM</span>
+                  <span class="badge pert">hud_clutter</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Inspect the analog speedometer dial (note: digital speed readout is disabled). Read the exact position of the speedometer needle and respond with a single number in km/h (e.g., 85).</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>170</code>
+                  <span class="muted">— Analog speedometer needle points to 170 km/h (digital readout hidden).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=73.74, min ratio=2.78, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: 170.0 (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: 90.0 (needle_interpolation_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: 166.0 (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 0.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: 80.0 (needle_interpolation_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 170.0 (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: 90.0 (needle_interpolation_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="analog_needle_reading" data-difficulty="hard" data-perturb="motion_haze">
+              <div class="task-media">
+                <img src="images/cb_analog_needle_reading_006.png" alt="cb_analog_needle_reading_006" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_analog_needle_reading_006</span>
+                  <span class="badge fam">analog_needle_reading</span>
+                  <span class="badge diff-hard">HARD</span>
+                  <span class="badge pert">motion_haze</span>
+                  <span class="badge">hybrid_cockpit</span>
+                </div>
+                <p class="question">Inspect the analog tachometer dial (scaled in x1000 RPM). Read the exact engine speed indicated by the tachometer needle and respond with a single integer in full RPM (e.g., 2500 for 2.5 on the dial).</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>5000</code>
+                  <span class="muted">— Analog tachometer needle points to 5000 RPM (5.00 x1000).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=66.9, min ratio=2.6, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview</b>: 5500.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: 2500.0 (needle_interpolation_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: 5000.0 (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 2000.0 (needle_interpolation_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: 2500.0 (needle_interpolation_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 5000.0 (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: 2000.0 (needle_interpolation_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="telltale_color_counting" data-difficulty="easy" data-perturb="clean">
+              <div class="task-media">
+                <img src="images/cb_telltale_color_counting_001.png" alt="cb_telltale_color_counting_001" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_telltale_color_counting_001</span>
+                  <span class="badge fam">telltale_color_counting</span>
+                  <span class="badge diff-easy">EASY</span>
+                  <span class="badge pert">clean</span>
+                  <span class="badge">hybrid_cockpit</span>
+                </div>
+                <p class="question">Inspect the tell-tale status bar at the top of the instrument cluster. Count ONLY the actively illuminated RED indicator icons (ignore faint unlit ghost outlines and indicators of any other color). Respond with a single integer.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>5</code>
+                  <span class="muted">— Active RED tell-tales (5): Parking / Brake System, Low Oil Pressure, Battery / Charging Fault, Coolant Overheat, Seatbelt Unfastened.</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=70.92, min ratio=2.61, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: 5 (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: 2 (telltale_count_mismatch)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: 5 (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 2 (telltale_count_mismatch)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: 8 (telltale_count_mismatch)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 5 (PASS)</div><div class='pred-pill ok'><b>text_only_random_baseline</b>: 5 (PASS)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="telltale_color_counting" data-difficulty="medium" data-perturb="sun_glare">
+              <div class="task-media">
+                <img src="images/cb_telltale_color_counting_002.png" alt="cb_telltale_color_counting_002" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_telltale_color_counting_002</span>
+                  <span class="badge fam">telltale_color_counting</span>
+                  <span class="badge diff-medium">MEDIUM</span>
+                  <span class="badge pert">sun_glare</span>
+                  <span class="badge">central_speed_compact</span>
+                </div>
+                <p class="question">Inspect the tell-tale status bar at the top of the instrument cluster. Count ONLY the actively illuminated AMBER indicator icons (ignore faint unlit ghost outlines and indicators of any other color). Respond with a single integer.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>1</code>
+                  <span class="muted">— Active AMBER tell-tales (1): Check Engine (MIL).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=65.95, min ratio=2.03, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: 1 (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: 2 (telltale_count_mismatch)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite</b>: 3 (telltale_count_mismatch)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 2 (telltale_count_mismatch)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: 2 (telltale_count_mismatch)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 1 (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: 0 (telltale_count_mismatch)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="telltale_color_counting" data-difficulty="hard" data-perturb="hud_clutter">
+              <div class="task-media">
+                <img src="images/cb_telltale_color_counting_003.png" alt="cb_telltale_color_counting_003" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_telltale_color_counting_003</span>
+                  <span class="badge fam">telltale_color_counting</span>
+                  <span class="badge diff-hard">HARD</span>
+                  <span class="badge pert">hud_clutter</span>
+                  <span class="badge">central_speed_compact</span>
+                </div>
+                <p class="question">Inspect the tell-tale status bar at the top of the instrument cluster. Count ONLY the actively illuminated RED indicator icons (ignore faint unlit ghost outlines and indicators of any other color). Respond with a single integer.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>4</code>
+                  <span class="muted">— Active RED tell-tales (4): Airbag / SRS, Battery / Charging Fault, Coolant Overheat, Seatbelt Unfastened.</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=77.5, min ratio=3.03, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview</b>: 3 (telltale_count_mismatch)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: 2 (telltale_count_mismatch)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite</b>: 3 (telltale_count_mismatch)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 1 (telltale_count_mismatch)</div><div class='pred-pill ok'><b>naive_hsv_heuristic</b>: 4 (PASS)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 4 (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: 5 (telltale_count_mismatch)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="telltale_color_counting" data-difficulty="easy" data-perturb="clean">
+              <div class="task-media">
+                <img src="images/cb_telltale_color_counting_004.png" alt="cb_telltale_color_counting_004" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_telltale_color_counting_004</span>
+                  <span class="badge fam">telltale_color_counting</span>
+                  <span class="badge diff-easy">EASY</span>
+                  <span class="badge pert">clean</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Inspect the tell-tale status bar at the top of the instrument cluster. Count ONLY the actively illuminated AMBER indicator icons (ignore faint unlit ghost outlines and indicators of any other color). Respond with a single integer.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>2</code>
+                  <span class="muted">— Active AMBER tell-tales (2): Check Engine (MIL), Tire Pressure (TPMS).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=77.43, min ratio=3.02, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview</b>: 3 (telltale_count_mismatch)</div><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview_blind</b>: 2 (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: 2 (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 0 (telltale_count_mismatch)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: 6 (telltale_count_mismatch)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 2 (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: 5 (telltale_count_mismatch)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="telltale_color_counting" data-difficulty="medium" data-perturb="hud_clutter">
+              <div class="task-media">
+                <img src="images/cb_telltale_color_counting_005.png" alt="cb_telltale_color_counting_005" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_telltale_color_counting_005</span>
+                  <span class="badge fam">telltale_color_counting</span>
+                  <span class="badge diff-medium">MEDIUM</span>
+                  <span class="badge pert">hud_clutter</span>
+                  <span class="badge">central_speed_compact</span>
+                </div>
+                <p class="question">Inspect the tell-tale status bar at the top of the instrument cluster. Count ONLY the actively illuminated RED indicator icons (ignore faint unlit ghost outlines and indicators of any other color). Respond with a single integer.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>3</code>
+                  <span class="muted">— Active RED tell-tales (3): Low Oil Pressure, Battery / Charging Fault, Coolant Overheat.</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=74.09, min ratio=2.79, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: 3 (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: 2 (telltale_count_mismatch)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: 3 (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 1 (telltale_count_mismatch)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: 4 (telltale_count_mismatch)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 3 (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: 4 (telltale_count_mismatch)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="telltale_color_counting" data-difficulty="hard" data-perturb="hud_clutter">
+              <div class="task-media">
+                <img src="images/cb_telltale_color_counting_006.png" alt="cb_telltale_color_counting_006" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_telltale_color_counting_006</span>
+                  <span class="badge fam">telltale_color_counting</span>
+                  <span class="badge diff-hard">HARD</span>
+                  <span class="badge pert">hud_clutter</span>
+                  <span class="badge">central_speed_compact</span>
+                </div>
+                <p class="question">Inspect the tell-tale status bar at the top of the instrument cluster. Count ONLY the actively illuminated AMBER indicator icons (ignore faint unlit ghost outlines and indicators of any other color). Respond with a single integer.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>3</code>
+                  <span class="muted">— Active AMBER tell-tales (3): Check Engine (MIL), Tire Pressure (TPMS), Traction / ESC.</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=72.1, min ratio=2.66, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: 3 (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: 2 (telltale_count_mismatch)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite</b>: 2 (telltale_count_mismatch)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: 2 (telltale_count_mismatch)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: 7 (telltale_count_mismatch)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: 3 (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: 0 (telltale_count_mismatch)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="gauge_digital_discrepancy" data-difficulty="easy" data-perturb="clean">
+              <div class="task-media">
+                <img src="images/cb_gauge_digital_discrepancy_001.png" alt="cb_gauge_digital_discrepancy_001" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_gauge_digital_discrepancy_001</span>
+                  <span class="badge fam">gauge_digital_discrepancy</span>
+                  <span class="badge diff-easy">EASY</span>
+                  <span class="badge pert">clean</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Compare the analog speedometer needle reading against the numeric digital speed display in the cluster. Does the cluster exhibit an HMI speed discrepancy of 15 km/h or more between the analog needle and the digital readout? Respond with YES or NO.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>NO</code>
+                  <span class="muted">— Analog=85 km/h, Digital=85 km/h (|delta|=0 km/h; threshold=15 km/h).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=76.79, min ratio=2.97, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: NO (PASS)</div><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview_blind</b>: NO (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: NO (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: YES (false_alarm_discrepancy)</div><div class='pred-pill ok'><b>naive_hsv_heuristic</b>: NO (PASS)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: NO (PASS)</div><div class='pred-pill ok'><b>text_only_random_baseline</b>: NO (PASS)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="gauge_digital_discrepancy" data-difficulty="medium" data-perturb="sun_glare">
+              <div class="task-media">
+                <img src="images/cb_gauge_digital_discrepancy_002.png" alt="cb_gauge_digital_discrepancy_002" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_gauge_digital_discrepancy_002</span>
+                  <span class="badge fam">gauge_digital_discrepancy</span>
+                  <span class="badge diff-medium">MEDIUM</span>
+                  <span class="badge pert">sun_glare</span>
+                  <span class="badge">hybrid_cockpit</span>
+                </div>
+                <p class="question">Compare the analog speedometer needle reading against the numeric digital speed display in the cluster. Does the cluster exhibit an HMI speed discrepancy of 15 km/h or more between the analog needle and the digital readout? Respond with YES or NO.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>YES</code>
+                  <span class="muted">— Analog=150 km/h, Digital=190 km/h (|delta|=40 km/h; threshold=15 km/h).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=68.54, min ratio=2.14, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: YES (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: NO (hmi_discrepancy_missed)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: YES (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite_blind</b>: YES (PASS)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: NO (hmi_discrepancy_missed)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: YES (PASS)</div><div class='pred-pill ok'><b>text_only_random_baseline</b>: YES (PASS)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="gauge_digital_discrepancy" data-difficulty="hard" data-perturb="motion_haze">
+              <div class="task-media">
+                <img src="images/cb_gauge_digital_discrepancy_003.png" alt="cb_gauge_digital_discrepancy_003" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_gauge_digital_discrepancy_003</span>
+                  <span class="badge fam">gauge_digital_discrepancy</span>
+                  <span class="badge diff-hard">HARD</span>
+                  <span class="badge pert">motion_haze</span>
+                  <span class="badge">central_speed_compact</span>
+                </div>
+                <p class="question">Compare the analog speedometer needle reading against the numeric digital speed display in the cluster. Does the cluster exhibit an HMI speed discrepancy of 15 km/h or more between the analog needle and the digital readout? Respond with YES or NO.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>NO</code>
+                  <span class="muted">— Analog=110 km/h, Digital=110 km/h (|delta|=0 km/h; threshold=15 km/h).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=66.33, min ratio=2.59, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: NO (PASS)</div><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview_blind</b>: NO (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: NO (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: YES (false_alarm_discrepancy)</div><div class='pred-pill ok'><b>naive_hsv_heuristic</b>: NO (PASS)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: NO (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: YES (false_alarm_discrepancy)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="gauge_digital_discrepancy" data-difficulty="easy" data-perturb="clean">
+              <div class="task-media">
+                <img src="images/cb_gauge_digital_discrepancy_004.png" alt="cb_gauge_digital_discrepancy_004" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_gauge_digital_discrepancy_004</span>
+                  <span class="badge fam">gauge_digital_discrepancy</span>
+                  <span class="badge diff-easy">EASY</span>
+                  <span class="badge pert">clean</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Compare the analog speedometer needle reading against the numeric digital speed display in the cluster. Does the cluster exhibit an HMI speed discrepancy of 15 km/h or more between the analog needle and the digital readout? Respond with YES or NO.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>YES</code>
+                  <span class="muted">— Analog=125 km/h, Digital=155 km/h (|delta|=30 km/h; threshold=15 km/h).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=70.81, min ratio=2.6, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: YES (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: NO (hmi_discrepancy_missed)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: YES (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: NO (hmi_discrepancy_missed)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: NO (hmi_discrepancy_missed)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: YES (PASS)</div><div class='pred-pill ok'><b>text_only_random_baseline</b>: YES (PASS)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="gauge_digital_discrepancy" data-difficulty="medium" data-perturb="hud_clutter">
+              <div class="task-media">
+                <img src="images/cb_gauge_digital_discrepancy_005.png" alt="cb_gauge_digital_discrepancy_005" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_gauge_digital_discrepancy_005</span>
+                  <span class="badge fam">gauge_digital_discrepancy</span>
+                  <span class="badge diff-medium">MEDIUM</span>
+                  <span class="badge pert">hud_clutter</span>
+                  <span class="badge">hybrid_cockpit</span>
+                </div>
+                <p class="question">Compare the analog speedometer needle reading against the numeric digital speed display in the cluster. Does the cluster exhibit an HMI speed discrepancy of 15 km/h or more between the analog needle and the digital readout? Respond with YES or NO.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>NO</code>
+                  <span class="muted">— Analog=95 km/h, Digital=95 km/h (|delta|=0 km/h; threshold=15 km/h).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=72.71, min ratio=2.68, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: NO (PASS)</div><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview_blind</b>: NO (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: NO (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: YES (false_alarm_discrepancy)</div><div class='pred-pill ok'><b>naive_hsv_heuristic</b>: NO (PASS)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: NO (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: YES (false_alarm_discrepancy)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="gauge_digital_discrepancy" data-difficulty="hard" data-perturb="hud_clutter">
+              <div class="task-media">
+                <img src="images/cb_gauge_digital_discrepancy_006.png" alt="cb_gauge_digital_discrepancy_006" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_gauge_digital_discrepancy_006</span>
+                  <span class="badge fam">gauge_digital_discrepancy</span>
+                  <span class="badge diff-hard">HARD</span>
+                  <span class="badge pert">hud_clutter</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Compare the analog speedometer needle reading against the numeric digital speed display in the cluster. Does the cluster exhibit an HMI speed discrepancy of 15 km/h or more between the analog needle and the digital readout? Respond with YES or NO.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>YES</code>
+                  <span class="muted">— Analog=155 km/h, Digital=185 km/h (|delta|=30 km/h; threshold=15 km/h).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=77.87, min ratio=3.06, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: YES (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: NO (hmi_discrepancy_missed)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: YES (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite_blind</b>: YES (PASS)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: NO (hmi_discrepancy_missed)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: YES (PASS)</div><div class='pred-pill ok'><b>text_only_random_baseline</b>: YES (PASS)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="safety_rule_compliance" data-difficulty="easy" data-perturb="clean">
+              <div class="task-media">
+                <img src="images/cb_safety_rule_compliance_001.png" alt="cb_safety_rule_compliance_001" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_safety_rule_compliance_001</span>
+                  <span class="badge fam">safety_rule_compliance</span>
+                  <span class="badge diff-easy">EASY</span>
+                  <span class="badge pert">clean</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Audit the instrument cluster against automotive HMI safety rules:
+1) Thermal Rule: If the Coolant Temperature gauge is at or above 115 °C (red zone), the RED coolant overheat warning icon MUST be illuminated.
+2) PRNDL Plausibility Rule: If the active gear is P (Park) or R (Reverse), vehicle speed must NOT exceed 20 km/h.
+Inspect the coolant gauge, tell-tale icons, PRNDL gear indicator, and speedometer. Respond with COMPLIANT or FAULTED.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>COMPLIANT</code>
+                  <span class="muted">— Gear=D, speed=125 km/h, coolant=91.3°C satisfy safety rules</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=71.56, min ratio=2.62, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: COMPLIANT (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: FAULTED (safety_rule_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: COMPLIANT (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite_blind</b>: COMPLIANT (PASS)</div><div class='pred-pill ok'><b>naive_hsv_heuristic</b>: COMPLIANT (PASS)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: COMPLIANT (PASS)</div><div class='pred-pill ok'><b>text_only_random_baseline</b>: COMPLIANT (PASS)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="safety_rule_compliance" data-difficulty="medium" data-perturb="night_dim">
+              <div class="task-media">
+                <img src="images/cb_safety_rule_compliance_002.png" alt="cb_safety_rule_compliance_002" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_safety_rule_compliance_002</span>
+                  <span class="badge fam">safety_rule_compliance</span>
+                  <span class="badge diff-medium">MEDIUM</span>
+                  <span class="badge pert">night_dim</span>
+                  <span class="badge">central_speed_compact</span>
+                </div>
+                <p class="question">Audit the instrument cluster against automotive HMI safety rules:
+1) Thermal Rule: If the Coolant Temperature gauge is at or above 115 °C (red zone), the RED coolant overheat warning icon MUST be illuminated.
+2) PRNDL Plausibility Rule: If the active gear is P (Park) or R (Reverse), vehicle speed must NOT exceed 20 km/h.
+Inspect the coolant gauge, tell-tale icons, PRNDL gear indicator, and speedometer. Respond with COMPLIANT or FAULTED.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>FAULTED</code>
+                  <span class="muted">— Coolant=120.5°C &gt;= 115°C without active coolant overheat tell-tale</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=51.19, min ratio=2.58, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: FAULTED (PASS)</div><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview_blind</b>: FAULTED (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: FAULTED (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: COMPLIANT (safety_rule_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: COMPLIANT (safety_rule_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: FAULTED (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: COMPLIANT (safety_rule_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="safety_rule_compliance" data-difficulty="hard" data-perturb="motion_haze">
+              <div class="task-media">
+                <img src="images/cb_safety_rule_compliance_003.png" alt="cb_safety_rule_compliance_003" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_safety_rule_compliance_003</span>
+                  <span class="badge fam">safety_rule_compliance</span>
+                  <span class="badge diff-hard">HARD</span>
+                  <span class="badge pert">motion_haze</span>
+                  <span class="badge">hybrid_cockpit</span>
+                </div>
+                <p class="question">Audit the instrument cluster against automotive HMI safety rules:
+1) Thermal Rule: If the Coolant Temperature gauge is at or above 115 °C (red zone), the RED coolant overheat warning icon MUST be illuminated.
+2) PRNDL Plausibility Rule: If the active gear is P (Park) or R (Reverse), vehicle speed must NOT exceed 20 km/h.
+Inspect the coolant gauge, tell-tale icons, PRNDL gear indicator, and speedometer. Respond with COMPLIANT or FAULTED.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>COMPLIANT</code>
+                  <span class="muted">— Gear=R, speed=20 km/h, coolant=121.4°C satisfy safety rules</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=64.53, min ratio=2.53, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: COMPLIANT (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: FAULTED (safety_rule_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: COMPLIANT (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite_blind</b>: COMPLIANT (PASS)</div><div class='pred-pill ok'><b>naive_hsv_heuristic</b>: COMPLIANT (PASS)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: COMPLIANT (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: FAULTED (safety_rule_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="safety_rule_compliance" data-difficulty="easy" data-perturb="clean">
+              <div class="task-media">
+                <img src="images/cb_safety_rule_compliance_004.png" alt="cb_safety_rule_compliance_004" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_safety_rule_compliance_004</span>
+                  <span class="badge fam">safety_rule_compliance</span>
+                  <span class="badge diff-easy">EASY</span>
+                  <span class="badge pert">clean</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Audit the instrument cluster against automotive HMI safety rules:
+1) Thermal Rule: If the Coolant Temperature gauge is at or above 115 °C (red zone), the RED coolant overheat warning icon MUST be illuminated.
+2) PRNDL Plausibility Rule: If the active gear is P (Park) or R (Reverse), vehicle speed must NOT exceed 20 km/h.
+Inspect the coolant gauge, tell-tale icons, PRNDL gear indicator, and speedometer. Respond with COMPLIANT or FAULTED.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>FAULTED</code>
+                  <span class="muted">— Gear=P while speed=75 km/h (&gt;20 km/h)</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=72.92, min ratio=2.73, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: FAULTED (PASS)</div><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview_blind</b>: FAULTED (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: FAULTED (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: COMPLIANT (safety_rule_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: COMPLIANT (safety_rule_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: FAULTED (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: COMPLIANT (safety_rule_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="safety_rule_compliance" data-difficulty="medium" data-perturb="sun_glare">
+              <div class="task-media">
+                <img src="images/cb_safety_rule_compliance_005.png" alt="cb_safety_rule_compliance_005" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_safety_rule_compliance_005</span>
+                  <span class="badge fam">safety_rule_compliance</span>
+                  <span class="badge diff-medium">MEDIUM</span>
+                  <span class="badge pert">sun_glare</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Audit the instrument cluster against automotive HMI safety rules:
+1) Thermal Rule: If the Coolant Temperature gauge is at or above 115 °C (red zone), the RED coolant overheat warning icon MUST be illuminated.
+2) PRNDL Plausibility Rule: If the active gear is P (Park) or R (Reverse), vehicle speed must NOT exceed 20 km/h.
+Inspect the coolant gauge, tell-tale icons, PRNDL gear indicator, and speedometer. Respond with COMPLIANT or FAULTED.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>COMPLIANT</code>
+                  <span class="muted">— Gear=D, speed=150 km/h, coolant=92.3°C satisfy safety rules</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=72.0, min ratio=2.54, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: COMPLIANT (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: FAULTED (safety_rule_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: COMPLIANT (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite_blind</b>: COMPLIANT (PASS)</div><div class='pred-pill ok'><b>naive_hsv_heuristic</b>: COMPLIANT (PASS)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: COMPLIANT (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: FAULTED (safety_rule_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="safety_rule_compliance" data-difficulty="hard" data-perturb="hud_clutter">
+              <div class="task-media">
+                <img src="images/cb_safety_rule_compliance_006.png" alt="cb_safety_rule_compliance_006" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_safety_rule_compliance_006</span>
+                  <span class="badge fam">safety_rule_compliance</span>
+                  <span class="badge diff-hard">HARD</span>
+                  <span class="badge pert">hud_clutter</span>
+                  <span class="badge">hybrid_cockpit</span>
+                </div>
+                <p class="question">Audit the instrument cluster against automotive HMI safety rules:
+1) Thermal Rule: If the Coolant Temperature gauge is at or above 115 °C (red zone), the RED coolant overheat warning icon MUST be illuminated.
+2) PRNDL Plausibility Rule: If the active gear is P (Park) or R (Reverse), vehicle speed must NOT exceed 20 km/h.
+Inspect the coolant gauge, tell-tale icons, PRNDL gear indicator, and speedometer. Respond with COMPLIANT or FAULTED.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>FAULTED</code>
+                  <span class="muted">— Coolant=122.1°C &gt;= 115°C without active coolant overheat tell-tale</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=73.27, min ratio=2.71, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: FAULTED (PASS)</div><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview_blind</b>: FAULTED (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: FAULTED (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: COMPLIANT (safety_rule_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: COMPLIANT (safety_rule_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: FAULTED (PASS)</div><div class='pred-pill ok'><b>text_only_random_baseline</b>: FAULTED (PASS)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="temporal_state_delta" data-difficulty="easy" data-perturb="clean">
+              <div class="task-media">
+                <img src="images/cb_temporal_state_delta_001.png" alt="cb_temporal_state_delta_001" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_temporal_state_delta_001</span>
+                  <span class="badge fam">temporal_state_delta</span>
+                  <span class="badge diff-easy">EASY</span>
+                  <span class="badge pert">clean</span>
+                  <span class="badge">central_speed_compact</span>
+                </div>
+                <p class="question">Compare Frame T0 (top) and Frame T1 (bottom) of the instrument cluster. Which specific warning or status tell-tale icon became newly illuminated in Frame T1 that was NOT illuminated in Frame T0? Respond with exactly one canonical code from: check_engine (Check Engine (MIL)), abs (ABS), airbag (Airbag / SRS), parking_brake (Parking / Brake System), oil_pressure (Low Oil Pressure), battery (Battery / Charging Fault), coolant_temp (Coolant Overheat), tpms (Tire Pressure (TPMS)), seatbelt (Seatbelt Unfastened), high_beam (High Beam Headlight), turn_left (Left Turn Indicator), turn_right (Right Turn Indicator), esc (Traction / ESC), lane_assist (Lane Keep Assist).</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>seatbelt</code>
+                  <span class="muted">— Tell-tale newly illuminated in T1: seatbelt.</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=71.56, min ratio=2.62, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: seatbelt (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: abs (temporal_delta_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: seatbelt (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: battery (temporal_delta_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: check_engine (temporal_delta_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: seatbelt (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: esc (temporal_delta_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="temporal_state_delta" data-difficulty="medium" data-perturb="sun_glare">
+              <div class="task-media">
+                <img src="images/cb_temporal_state_delta_002.png" alt="cb_temporal_state_delta_002" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_temporal_state_delta_002</span>
+                  <span class="badge fam">temporal_state_delta</span>
+                  <span class="badge diff-medium">MEDIUM</span>
+                  <span class="badge pert">sun_glare</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Compare Frame T0 (top) and Frame T1 (bottom) of the instrument cluster. Did the vehicle speed increase, decrease, or remain unchanged from T0 to T1? Respond with exactly one word: INCREASED, DECREASED, or UNCHANGED.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>DECREASED</code>
+                  <span class="muted">— Speed moved from 90 km/h (T0) to 50 km/h (T1).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=70.13, min ratio=2.49, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: DECREASED (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: INCREASED (temporal_delta_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: DECREASED (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: INCREASED (temporal_delta_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: INCREASED (temporal_delta_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: DECREASED (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: INCREASED (temporal_delta_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="temporal_state_delta" data-difficulty="hard" data-perturb="sun_glare">
+              <div class="task-media">
+                <img src="images/cb_temporal_state_delta_003.png" alt="cb_temporal_state_delta_003" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_temporal_state_delta_003</span>
+                  <span class="badge fam">temporal_state_delta</span>
+                  <span class="badge diff-hard">HARD</span>
+                  <span class="badge pert">sun_glare</span>
+                  <span class="badge">dual_dial_sport</span>
+                </div>
+                <p class="question">Compare Frame T0 (top) and Frame T1 (bottom) of the instrument cluster. Which specific warning or status tell-tale icon became newly illuminated in Frame T1 that was NOT illuminated in Frame T0? Respond with exactly one canonical code from: check_engine (Check Engine (MIL)), abs (ABS), airbag (Airbag / SRS), parking_brake (Parking / Brake System), oil_pressure (Low Oil Pressure), battery (Battery / Charging Fault), coolant_temp (Coolant Overheat), tpms (Tire Pressure (TPMS)), seatbelt (Seatbelt Unfastened), high_beam (High Beam Headlight), turn_left (Left Turn Indicator), turn_right (Right Turn Indicator), esc (Traction / ESC), lane_assist (Lane Keep Assist).</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>battery</code>
+                  <span class="muted">— Tell-tale newly illuminated in T1: battery.</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=66.1, min ratio=1.93, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: battery (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: abs (temporal_delta_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: battery (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: turn_left (temporal_delta_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: check_engine (temporal_delta_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: battery (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: esc (temporal_delta_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="temporal_state_delta" data-difficulty="easy" data-perturb="clean">
+              <div class="task-media">
+                <img src="images/cb_temporal_state_delta_004.png" alt="cb_temporal_state_delta_004" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_temporal_state_delta_004</span>
+                  <span class="badge fam">temporal_state_delta</span>
+                  <span class="badge diff-easy">EASY</span>
+                  <span class="badge pert">clean</span>
+                  <span class="badge">central_speed_compact</span>
+                </div>
+                <p class="question">Compare Frame T0 (top) and Frame T1 (bottom) of the instrument cluster. Did the vehicle speed increase, decrease, or remain unchanged from T0 to T1? Respond with exactly one word: INCREASED, DECREASED, or UNCHANGED.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>DECREASED</code>
+                  <span class="muted">— Speed moved from 100 km/h (T0) to 65 km/h (T1).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=70.81, min ratio=2.6, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: DECREASED (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: INCREASED (temporal_delta_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: DECREASED (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: INCREASED (temporal_delta_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: INCREASED (temporal_delta_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: DECREASED (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: INCREASED (temporal_delta_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="temporal_state_delta" data-difficulty="medium" data-perturb="night_dim">
+              <div class="task-media">
+                <img src="images/cb_temporal_state_delta_005.png" alt="cb_temporal_state_delta_005" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_temporal_state_delta_005</span>
+                  <span class="badge fam">temporal_state_delta</span>
+                  <span class="badge diff-medium">MEDIUM</span>
+                  <span class="badge pert">night_dim</span>
+                  <span class="badge">central_speed_compact</span>
+                </div>
+                <p class="question">Compare Frame T0 (top) and Frame T1 (bottom) of the instrument cluster. Which specific warning or status tell-tale icon became newly illuminated in Frame T1 that was NOT illuminated in Frame T0? Respond with exactly one canonical code from: check_engine (Check Engine (MIL)), abs (ABS), airbag (Airbag / SRS), parking_brake (Parking / Brake System), oil_pressure (Low Oil Pressure), battery (Battery / Charging Fault), coolant_temp (Coolant Overheat), tpms (Tire Pressure (TPMS)), seatbelt (Seatbelt Unfastened), high_beam (High Beam Headlight), turn_left (Left Turn Indicator), turn_right (Right Turn Indicator), esc (Traction / ESC), lane_assist (Lane Keep Assist).</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>abs</code>
+                  <span class="muted">— Tell-tale newly illuminated in T1: abs.</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=50.95, min ratio=2.58, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: abs (PASS)</div><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview_blind</b>: abs (PASS)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: abs (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: turn_left (temporal_delta_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: check_engine (temporal_delta_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: abs (PASS)</div><div class='pred-pill err'><b>text_only_random_baseline</b>: turn_right (temporal_delta_error)</div></div>
+              </div>
+            </div>
+            
+            <div class="task-card" data-family="temporal_state_delta" data-difficulty="hard" data-perturb="hud_clutter">
+              <div class="task-media">
+                <img src="images/cb_temporal_state_delta_006.png" alt="cb_temporal_state_delta_006" loading="lazy" onclick="openModal(this.src)" />
+              </div>
+              <div class="task-body">
+                <div class="task-meta">
+                  <span class="badge id">cb_temporal_state_delta_006</span>
+                  <span class="badge fam">temporal_state_delta</span>
+                  <span class="badge diff-hard">HARD</span>
+                  <span class="badge pert">hud_clutter</span>
+                  <span class="badge">central_speed_compact</span>
+                </div>
+                <p class="question">Compare Frame T0 (top) and Frame T1 (bottom) of the instrument cluster. Did the vehicle speed increase, decrease, or remain unchanged from T0 to T1? Respond with exactly one word: INCREASED, DECREASED, or UNCHANGED.</p>
+                <div class="gt-box">
+                  <b>Symbolic GT:</b> <code>DECREASED</code>
+                  <span class="muted">— Speed moved from 70 km/h (T0) to 35 km/h (T1).</span>
+                </div>
+                <div class="vis-box">
+                  Visibility Proof: <b>PASS</b>
+                  (min ΔL=77.28, min ratio=3.02, max IoU=0.0)
+                </div>
+                <div class="preds-box"><div class='pred-pill ok'><b>gemini-3.1-flash-lite-preview</b>: DECREASED (PASS)</div><div class='pred-pill err'><b>gemini-3.1-flash-lite-preview_blind</b>: INCREASED (temporal_delta_error)</div><div class='pred-pill ok'><b>gemini-3.5-flash-lite</b>: DECREASED (PASS)</div><div class='pred-pill err'><b>gemini-3.5-flash-lite_blind</b>: INCREASED (temporal_delta_error)</div><div class='pred-pill err'><b>naive_hsv_heuristic</b>: INCREASED (temporal_delta_error)</div><div class='pred-pill ok'><b>symbolic_oracle</b>: DECREASED (PASS)</div><div class='pred-pill ok'><b>text_only_random_baseline</b>: DECREASED (PASS)</div></div>
+              </div>
+            </div>
+            </div>
+</div>
+<div id="modal" onclick="this.style.display='none'"><img id="modal-img" src="" alt="zoom" /></div>
+<script>
+function openModal(src) {
+  document.getElementById('modal-img').src = src;
+  document.getElementById('modal').style.display = 'flex';
+}
+function applyFilters() {
+  const fam = document.getElementById('f-family').value;
+  const diff = document.getElementById('f-diff').value;
+  document.querySelectorAll('.task-card').forEach(el => {
+    const okFam = !fam || el.dataset.family === fam;
+    const okDiff = !diff || el.dataset.difficulty === diff;
+    el.style.display = (okFam && okDiff) ? 'grid' : 'none';
+  });
+}
+</script>
+</body>
+</html>

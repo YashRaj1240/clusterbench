@@ -1,0 +1,217 @@
+{
+  "models": {
+    "gemini-3.1-flash-lite-preview": {
+      "mode": "multimodal",
+      "total_evaluated": 30,
+      "overall_accuracy": 0.8333,
+      "avg_latency_ms": 4333.39,
+      "by_family": {
+        "analog_needle_reading": 0.5,
+        "gauge_digital_discrepancy": 1.0,
+        "safety_rule_compliance": 1.0,
+        "telltale_color_counting": 0.6667,
+        "temporal_state_delta": 1.0
+      },
+      "by_difficulty": {
+        "easy": 0.8,
+        "hard": 0.7,
+        "medium": 1.0
+      },
+      "by_perturbation": {
+        "clean": 0.8,
+        "hud_clutter": 0.875,
+        "motion_haze": 0.5,
+        "night_dim": 1.0,
+        "sun_glare": 1.0
+      },
+      "error_taxonomy": {
+        "needle_interpolation_error": 3,
+        "telltale_count_mismatch": 2
+      }
+    },
+    "gemini-3.1-flash-lite-preview_blind": {
+      "mode": "text_only_blind",
+      "total_evaluated": 30,
+      "overall_accuracy": 0.2667,
+      "avg_latency_ms": 1464.04,
+      "by_family": {
+        "analog_needle_reading": 0.0,
+        "gauge_digital_discrepancy": 0.5,
+        "safety_rule_compliance": 0.5,
+        "telltale_color_counting": 0.1667,
+        "temporal_state_delta": 0.1667
+      },
+      "by_difficulty": {
+        "easy": 0.3,
+        "hard": 0.2,
+        "medium": 0.3
+      },
+      "by_perturbation": {
+        "clean": 0.3,
+        "hud_clutter": 0.25,
+        "motion_haze": 0.25,
+        "night_dim": 0.6667,
+        "sun_glare": 0.0
+      },
+      "error_taxonomy": {
+        "needle_interpolation_error": 6,
+        "telltale_count_mismatch": 5,
+        "temporal_delta_error": 5,
+        "hmi_discrepancy_missed": 3,
+        "safety_rule_error": 3
+      }
+    },
+    "gemini-3.5-flash-lite": {
+      "mode": "multimodal",
+      "total_evaluated": 30,
+      "overall_accuracy": 0.8333,
+      "avg_latency_ms": 4012.31,
+      "by_family": {
+        "analog_needle_reading": 0.6667,
+        "gauge_digital_discrepancy": 1.0,
+        "safety_rule_compliance": 1.0,
+        "telltale_color_counting": 0.5,
+        "temporal_state_delta": 1.0
+      },
+      "by_difficulty": {
+        "easy": 1.0,
+        "hard": 0.7,
+        "medium": 0.8
+      },
+      "by_perturbation": {
+        "clean": 1.0,
+        "hud_clutter": 0.75,
+        "motion_haze": 0.75,
+        "night_dim": 0.6667,
+        "sun_glare": 0.8
+      },
+      "error_taxonomy": {
+        "telltale_count_mismatch": 3,
+        "needle_interpolation_error": 2
+      }
+    },
+    "gemini-3.5-flash-lite_blind": {
+      "mode": "text_only_blind",
+      "total_evaluated": 30,
+      "overall_accuracy": 0.1667,
+      "avg_latency_ms": 3224.5,
+      "by_family": {
+        "analog_needle_reading": 0.0,
+        "gauge_digital_discrepancy": 0.3333,
+        "safety_rule_compliance": 0.5,
+        "telltale_color_counting": 0.0,
+        "temporal_state_delta": 0.0
+      },
+      "by_difficulty": {
+        "easy": 0.1,
+        "hard": 0.2,
+        "medium": 0.2
+      },
+      "by_perturbation": {
+        "clean": 0.1,
+        "hud_clutter": 0.125,
+        "motion_haze": 0.25,
+        "night_dim": 0.0,
+        "sun_glare": 0.4
+      },
+      "error_taxonomy": {
+        "needle_interpolation_error": 6,
+        "telltale_count_mismatch": 6,
+        "temporal_delta_error": 6,
+        "false_alarm_discrepancy": 3,
+        "safety_rule_error": 3,
+        "hmi_discrepancy_missed": 1
+      }
+    },
+    "naive_hsv_heuristic": {
+      "mode": "heuristic",
+      "total_evaluated": 30,
+      "overall_accuracy": 0.2333,
+      "avg_latency_ms": 27.77,
+      "by_family": {
+        "analog_needle_reading": 0.0,
+        "gauge_digital_discrepancy": 0.5,
+        "safety_rule_compliance": 0.5,
+        "telltale_color_counting": 0.1667,
+        "temporal_state_delta": 0.0
+      },
+      "by_difficulty": {
+        "easy": 0.2,
+        "hard": 0.3,
+        "medium": 0.2
+      },
+      "by_perturbation": {
+        "clean": 0.2,
+        "hud_clutter": 0.25,
+        "motion_haze": 0.5,
+        "night_dim": 0.0,
+        "sun_glare": 0.2
+      },
+      "error_taxonomy": {
+        "needle_interpolation_error": 6,
+        "temporal_delta_error": 6,
+        "telltale_count_mismatch": 5,
+        "hmi_discrepancy_missed": 3,
+        "safety_rule_error": 3
+      }
+    },
+    "symbolic_oracle": {
+      "mode": "oracle",
+      "total_evaluated": 30,
+      "overall_accuracy": 1.0,
+      "avg_latency_ms": 0.1,
+      "by_family": {
+        "analog_needle_reading": 1.0,
+        "gauge_digital_discrepancy": 1.0,
+        "safety_rule_compliance": 1.0,
+        "telltale_color_counting": 1.0,
+        "temporal_state_delta": 1.0
+      },
+      "by_difficulty": {
+        "easy": 1.0,
+        "hard": 1.0,
+        "medium": 1.0
+      },
+      "by_perturbation": {
+        "clean": 1.0,
+        "hud_clutter": 1.0,
+        "motion_haze": 1.0,
+        "night_dim": 1.0,
+        "sun_glare": 1.0
+      },
+      "error_taxonomy": {}
+    },
+    "text_only_random_baseline": {
+      "mode": "text_only_blind",
+      "total_evaluated": 30,
+      "overall_accuracy": 0.2667,
+      "avg_latency_ms": 0.1,
+      "by_family": {
+        "analog_needle_reading": 0.0,
+        "gauge_digital_discrepancy": 0.6667,
+        "safety_rule_compliance": 0.3333,
+        "telltale_color_counting": 0.1667,
+        "temporal_state_delta": 0.1667
+      },
+      "by_difficulty": {
+        "easy": 0.4,
+        "hard": 0.3,
+        "medium": 0.1
+      },
+      "by_perturbation": {
+        "clean": 0.4,
+        "hud_clutter": 0.375,
+        "motion_haze": 0.0,
+        "night_dim": 0.0,
+        "sun_glare": 0.2
+      },
+      "error_taxonomy": {
+        "needle_interpolation_error": 6,
+        "telltale_count_mismatch": 5,
+        "temporal_delta_error": 5,
+        "safety_rule_error": 4,
+        "false_alarm_discrepancy": 2
+      }
+    }
+  }
+}

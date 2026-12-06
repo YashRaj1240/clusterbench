@@ -1,0 +1,28 @@
+{
+  "total_tasks": 30,
+  "rejected_tasks": 0,
+  "visibility_auto_repairs": 0,
+  "visibility_pass_rate": 1.0,
+  "min_contrast_delta_across_dataset": 49.96,
+  "max_iou_overlap_across_dataset": 0.0,
+  "family_distribution": {
+    "analog_needle_reading": 6,
+    "telltale_color_counting": 6,
+    "gauge_digital_discrepancy": 6,
+    "safety_rule_compliance": 6,
+    "temporal_state_delta": 6
+  },
+  "difficulty_distribution": {
+    "easy": 10,
+    "medium": 10,
+    "hard": 10
+  },
+  "perturbation_distribution": {
+    "clean": 10,
+    "night_dim": 3,
+    "motion_haze": 4,
+    "hud_clutter": 8,
+    "sun_glare": 5
+  },
+  "ground_truth_method": "Deterministic symbolic CAN-state oracle (0 VLM calls)"
+}

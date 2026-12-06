@@ -1,0 +1,7 @@
+.git/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.egg-info/
+outputs/demo_run/gemini-3.5-flash.partial19.jsonl
+.env
